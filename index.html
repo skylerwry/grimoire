@@ -1,0 +1,1027 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="parchment">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Shu · Skyler Wry — The Grimoire Archive</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;500;600;700&family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,600&family=Lora:ital,wght@0,400;0,500;0,600;1,400&family=Inter:wght@300;400;500&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            cinzel: ['"Cinzel"', 'Georgia', 'serif'],
+            display: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            serif: ['"Lora"', 'Georgia', 'serif'],
+            sans: ['"Inter"', 'system-ui', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    :root, [data-theme="parchment"] {
+      --bg-page: #f6f1e5;
+      --bg-card: #efe7d6;
+      --bg-elevated: #faf6ed;
+      --bg-strip: rgba(246, 241, 229, 0.94);
+      --border-gold: #c5a86a;
+      --border-soft: rgba(197, 168, 106, 0.42);
+      --ink-primary: #2e261f;
+      --ink-muted: #695c4e;
+      --accent-moss: #5a7059;
+      --accent-slate: #3f5468;
+      --accent-gold: #a6823f;
+      --highlight-bg: rgba(197, 168, 106, 0.22);
+      --shadow-card: 0 10px 30px rgba(46, 38, 31, 0.08);
+      --mote-color: rgba(166, 130, 63, 0.65);
+      --petal-color: rgba(90, 112, 89, 0.34);
+    }
+
+    [data-theme="twilight"] {
+      --bg-page: #18202c;
+      --bg-card: #202a3a;
+      --bg-elevated: #273347;
+      --bg-strip: rgba(24, 32, 44, 0.94);
+      --border-gold: #e3c987;
+      --border-soft: rgba(227, 201, 135, 0.3);
+      --ink-primary: #e8e6df;
+      --ink-muted: #a6b0bf;
+      --accent-moss: #82a380;
+      --accent-slate: #90b0cf;
+      --accent-gold: #e3c987;
+      --highlight-bg: rgba(227, 201, 135, 0.16);
+      --shadow-card: 0 12px 34px rgba(0, 0, 0, 0.35);
+      --mote-color: rgba(227, 201, 135, 0.85);
+      --petal-color: rgba(173, 198, 224, 0.45);
+    }
+
+    * { box-sizing: border-box; }
+
+    html, body {
+      background-color: var(--bg-page) !important;
+      color: var(--ink-primary) !important;
+      font-family: 'Lora', Georgia, serif;
+      transition: background-color 0.45s ease, color 0.45s ease;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      opacity: 0.45;
+      background-image:
+        radial-gradient(circle at 18% 12%, var(--highlight-bg) 0%, transparent 45%),
+        radial-gradient(circle at 82% 85%, rgba(90, 112, 89, 0.08) 0%, transparent 45%);
+    }
+
+    #motes-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .grimoire-frame {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-gold);
+      box-shadow: var(--shadow-card), inset 0 0 0 4px var(--bg-card), inset 0 0 0 5px var(--border-soft);
+      position: relative;
+    }
+
+    .grimoire-panel {
+      background-color: var(--bg-elevated);
+      border: 1px solid var(--border-soft);
+      box-shadow: var(--shadow-card);
+    }
+
+    .antique-btn {
+      border: 1px solid var(--border-gold);
+      color: var(--ink-primary);
+      background: transparent;
+      font-family: 'Cinzel', serif;
+      letter-spacing: 0.08em;
+      transition: all 0.25s ease;
+    }
+    .antique-btn:hover:not(:disabled) {
+      background-color: var(--highlight-bg);
+      transform: translateY(-1px);
+    }
+    .antique-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+    .antique-btn-solid {
+      background-color: var(--accent-moss);
+      border: 1px solid var(--accent-moss);
+      color: #f6f1e5;
+      font-family: 'Cinzel', serif;
+      letter-spacing: 0.08em;
+      transition: all 0.25s ease;
+    }
+    .antique-btn-solid:hover {
+      filter: brightness(1.08);
+      transform: translateY(-1px);
+    }
+
+    .nav-tab.is-active {
+      background-color: var(--highlight-bg);
+      border: 1px solid var(--border-gold);
+      color: var(--accent-gold);
+    }
+
+    .view-section { animation: pageTurn 0.45s ease; }
+    @keyframes pageTurn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .lore-term {
+      border-bottom: 1.5px dotted var(--border-gold);
+      background-color: var(--highlight-bg);
+      padding: 0 3px;
+      border-radius: 3px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .lore-term:hover {
+      background-color: rgba(197, 168, 106, 0.35);
+      border-bottom-style: solid;
+    }
+
+    .wave-bar {
+      width: 3px;
+      background-color: var(--accent-gold);
+      border-radius: 99px;
+      transition: height 0.2s ease;
+    }
+    .wave-playing .wave-bar:nth-child(1) { animation: wave 0.9s infinite ease-in-out; }
+    .wave-playing .wave-bar:nth-child(2) { animation: wave 1.1s infinite 0.15s ease-in-out; }
+    .wave-playing .wave-bar:nth-child(3) { animation: wave 0.75s infinite 0.3s ease-in-out; }
+    .wave-playing .wave-bar:nth-child(4) { animation: wave 1.0s infinite 0.1s ease-in-out; }
+    @keyframes wave {
+      0%, 100% { height: 5px; }
+      50% { height: 18px; }
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      background: transparent;
+      cursor: pointer;
+    }
+    input[type="range"]::-webkit-slider-runnable-track {
+      height: 3px;
+      background: var(--border-soft);
+      border-radius: 99px;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 11px;
+      height: 11px;
+      border-radius: 99px;
+      background: var(--border-gold);
+      margin-top: -4px;
+    }
+
+    .dict-layout {
+      display: grid;
+      grid-template-columns: minmax(220px, 1fr) minmax(270px, 1.45fr);
+      gap: 16px;
+    }
+    @media (max-width: 720px) {
+      .dict-layout { grid-template-columns: 1fr; }
+    }
+
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: var(--bg-page); }
+    ::-webkit-scrollbar-thumb { background: var(--border-soft); border-radius: 99px; }
+    ::-webkit-scrollbar-thumb:hover { background: var(--border-gold); }
+  </style>
+</head>
+<body class="relative">
+  <canvas id="motes-canvas"></canvas>
+
+  <header class="sticky top-0 z-40 border-b backdrop-blur-md transition-colors" style="background-color: var(--bg-strip); border-color: var(--border-soft);">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <button onclick="navigate('library')" class="flex items-center gap-3 text-left group shrink-0">
+        <svg class="w-8 h-8 transition-transform duration-500 group-hover:rotate-12" viewBox="0 0 40 40" fill="none" stroke="var(--border-gold)" stroke-width="1.3">
+          <circle cx="20" cy="20" r="17" opacity="0.65"/>
+          <circle cx="20" cy="20" r="13" stroke-dasharray="2 2"/>
+          <path d="M20 7 L22.5 17.5 L33 20 L22.5 22.5 L20 33 L17.5 22.5 L7 20 L17.5 17.5 Z" fill="var(--highlight-bg)"/>
+          <circle cx="20" cy="20" r="2.2" fill="var(--border-gold)"/>
+        </svg>
+        <div class="leading-tight">
+          <div class="font-cinzel text-sm sm:text-base font-semibold tracking-[0.14em]" style="color: var(--ink-primary);">SHU — SKYLER WRY</div>
+          <div class="font-display italic text-[11px] sm:text-xs" style="color: var(--ink-muted);">Grimoire &amp; Story Sanctuary</div>
+        </div>
+      </button>
+
+      <nav class="flex items-center gap-1 sm:gap-2 overflow-x-auto">
+        <button data-nav="library" onclick="navigate('library')" class="nav-tab px-2.5 sm:px-3.5 py-1.5 rounded font-cinzel text-[11px] sm:text-xs tracking-widest uppercase transition">Library</button>
+        <button data-nav="soundtrack" onclick="navigate('soundtrack')" class="nav-tab px-2.5 sm:px-3.5 py-1.5 rounded font-cinzel text-[11px] sm:text-xs tracking-widest uppercase transition">Soundtrack</button>
+        <button data-nav="dictionary" onclick="navigate('dictionary')" class="nav-tab px-2.5 sm:px-3.5 py-1.5 rounded font-cinzel text-[11px] sm:text-xs tracking-widest uppercase transition">Dictionary</button>
+        <button data-nav="notebook" onclick="navigate('notebook')" class="nav-tab px-2.5 sm:px-3.5 py-1.5 rounded font-cinzel text-[11px] sm:text-xs tracking-widest uppercase transition">Notebook</button>
+      </nav>
+
+      <div class="flex items-center gap-2 shrink-0">
+        <button onclick="toggleTheme()" id="theme-toggle-btn" title="Switch Parchment / Twilight Sky" class="p-2 rounded-full border transition hover:scale-105" style="border-color: var(--border-soft); color: var(--accent-gold);">
+          <svg id="theme-icon" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 12.79A9 9 0 1111.21 3 7 7 0 0021 12.79z"/>
+          </svg>
+        </button>
+        <button onclick="openCreatorModal('term')" class="antique-btn rounded px-3 py-1.5 text-[11px] hidden sm:inline-flex items-center gap-1.5">
+          <span>+</span> Inscribe
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="relative z-10 max-w-6xl mx-auto px-4 sm:px-6 pt-8 pb-32">
+    <!-- ==================== LIBRARY ==================== -->
+    <section id="view-library" class="view-section">
+      <div class="grimoire-frame rounded-lg p-7 sm:p-12 mb-12 text-center">
+        <svg class="absolute top-3 left-3 w-8 h-8 opacity-60" viewBox="0 0 32 32" fill="none" stroke="var(--border-gold)" stroke-width="1.2">
+          <path d="M2 22 C2 10, 10 2, 22 2"/><path d="M6 12 C10 10, 12 8, 14 4"/>
+        </svg>
+        <svg class="absolute top-3 right-3 w-8 h-8 opacity-60 rotate-90" viewBox="0 0 32 32" fill="none" stroke="var(--border-gold)" stroke-width="1.2">
+          <path d="M2 22 C2 10, 10 2, 22 2"/><path d="M6 12 C10 10, 12 8, 14 4"/>
+        </svg>
+        <svg class="absolute bottom-3 left-3 w-8 h-8 opacity-60 -rotate-90" viewBox="0 0 32 32" fill="none" stroke="var(--border-gold)" stroke-width="1.2">
+          <path d="M2 22 C2 10, 10 2, 22 2"/><path d="M6 12 C10 10, 12 8, 14 4"/>
+        </svg>
+        <svg class="absolute bottom-3 right-3 w-8 h-8 opacity-60 rotate-180" viewBox="0 0 32 32" fill="none" stroke="var(--border-gold)" stroke-width="1.2">
+          <path d="M2 22 C2 10, 10 2, 22 2"/><path d="M6 12 C10 10, 12 8, 14 4"/>
+        </svg>
+
+        <div class="font-cinzel text-[11px] uppercase tracking-[0.3em] mb-3" style="color: var(--accent-gold);">
+          ✦ Collected Manuscripts of Shu · Skyler Wry ✦
+        </div>
+        <h1 class="font-display text-4xl sm:text-6xl font-medium tracking-wide leading-tight mb-4">
+          A quiet grimoire of stories,<br/>
+          <span class="italic" style="color: var(--accent-moss);">starlight songs &amp; forgotten pages.</span>
+        </h1>
+        <p class="max-w-2xl mx-auto text-sm sm:text-base leading-relaxed mb-7" style="color: var(--ink-muted);">
+          Hub ambience (<code>./grimoire-ambience.m4a</code>) starts softly after your first click and stops as soon as you open <strong>The Homecoming</strong>. Tap any highlighted lore term to jump straight to its folio.
+        </p>
+
+        <div class="flex flex-wrap items-center justify-center gap-3">
+          <button onclick="openStory('the-homecoming')" class="antique-btn-solid rounded px-6 py-2.5 text-xs uppercase">
+            Open The Homecoming
+          </button>
+          <button onclick="navigate('dictionary')" class="antique-btn rounded px-5 py-2.5 text-xs uppercase">
+            Open Dictionary
+          </button>
+        </div>
+
+        <div id="bookmark-banner" class="hidden mt-7 pt-5 border-t max-w-md mx-auto flex items-center justify-between gap-3 text-left" style="border-color: var(--border-soft);">
+          <div class="min-w-0">
+            <div class="font-cinzel text-[10px] uppercase tracking-[0.2em]" style="color: var(--accent-gold);">Ribbon Bookmark</div>
+            <div id="bookmark-label" class="font-display text-lg truncate"></div>
+          </div>
+          <button id="bookmark-resume-btn" class="antique-btn rounded px-3 py-1 text-[11px] shrink-0">Resume →</button>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-4 mb-7">
+        <div class="h-px flex-1" style="background-color: var(--border-soft);"></div>
+        <span class="font-cinzel text-xs uppercase tracking-[0.25em]" style="color: var(--ink-muted);">The Book Shelf</span>
+        <div class="h-px flex-1" style="background-color: var(--border-soft);"></div>
+      </div>
+
+      <div id="library-books-grid" class="grid sm:grid-cols-2 lg:grid-cols-4 gap-6"></div>
+    </section>
+
+    <!-- ==================== READER ==================== -->
+    <section id="view-reader" class="view-section hidden">
+      <div class="grimoire-panel rounded-lg px-4 py-3 mb-8 flex flex-wrap items-center justify-between gap-3 sticky top-[4.5rem] z-30">
+        <div class="flex items-center gap-3 min-w-0">
+          <button onclick="navigate('library')" class="font-cinzel text-xs uppercase tracking-wider hover:opacity-75 transition" style="color: var(--accent-gold);">← Shelf</button>
+          <span class="opacity-30">|</span>
+          <div class="min-w-0">
+            <div id="reader-meta-story" class="font-cinzel text-[10px] uppercase tracking-[0.18em] truncate" style="color: var(--ink-muted);">Published</div>
+            <div id="reader-meta-page" class="font-display text-base leading-none truncate">The Homecoming</div>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <button onclick="toggleReaderFont()" id="reader-font-btn" class="px-2.5 py-1 rounded border font-cinzel text-[10px] uppercase tracking-wider" style="border-color: var(--border-soft);">Serif</button>
+          <div class="flex items-center border rounded px-1.5 py-0.5 gap-1" style="border-color: var(--border-soft);">
+            <button onclick="changeFontSize(-1)" class="px-1 text-xs font-cinzel" title="Smaller text">A-</button>
+            <span id="reader-font-size-val" class="text-[11px] font-sans w-7 text-center" style="color: var(--ink-muted);">19</span>
+            <button onclick="changeFontSize(1)" class="px-1 text-xs font-cinzel" title="Larger text">A+</button>
+          </div>
+          <select id="reader-leading-select" onchange="changeLineHeight(this.value)" class="bg-transparent border rounded px-2 py-1 text-[11px] font-sans focus:outline-none" style="border-color: var(--border-soft);">
+            <option value="1.65" class="text-black">Compact</option>
+            <option value="1.9" selected class="text-black">Serene</option>
+            <option value="2.2" class="text-black">Airy</option>
+          </select>
+          <button onclick="toggleTheme()" class="px-2.5 py-1 rounded border font-cinzel text-[10px] uppercase tracking-wider" style="border-color: var(--border-soft); color: var(--accent-gold);">Twilight</button>
+          <button onclick="saveRibbonBookmark()" class="px-2.5 py-1 rounded border font-cinzel text-[10px] uppercase tracking-wider hover:opacity-80" style="border-color: var(--border-soft); color: var(--accent-moss);">Bookmark</button>
+        </div>
+      </div>
+
+      <article class="grimoire-frame rounded-lg max-w-3xl mx-auto px-6 sm:px-14 py-12 sm:py-16">
+        <header class="text-center pb-8 mb-10 border-b" style="border-color: var(--border-soft);">
+          <div id="reader-music-status" class="inline-flex items-center gap-2 px-3 py-1 rounded-full border mb-5 font-display italic text-xs" style="border-color: var(--border-soft); color: var(--accent-gold);">
+            <span class="w-1.5 h-1.5 rounded-full animate-pulse" style="background-color: var(--accent-gold);"></span>
+            <span id="reader-music-label">Hub Ambience Paused · Chapter Melody Ready</span>
+          </div>
+          <div id="reader-chapter-label" class="font-cinzel text-xs uppercase tracking-[0.28em] mb-2" style="color: var(--accent-moss);">Archive Entry I</div>
+          <h1 id="reader-title" class="font-display text-3xl sm:text-5xl font-medium tracking-wide mb-3">The Homecoming</h1>
+          <p id="reader-subtitle" class="font-display italic text-base sm:text-lg" style="color: var(--ink-muted);">by SkylerWry</p>
+        </header>
+
+        <div id="reader-body" class="space-y-6 transition-all" style="font-size: 19px; line-height: 1.9;"></div>
+      </article>
+    </section>
+
+    <!-- ==================== SOUNDTRACK ==================== -->
+    <section id="view-soundtrack" class="view-section hidden">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 mb-8 border-b" style="border-color: var(--border-soft);">
+        <div>
+          <div class="font-cinzel text-[11px] uppercase tracking-[0.24em] mb-1" style="color: var(--accent-gold);">Music Box &amp; Scores</div>
+          <h1 class="font-display text-4xl sm:text-5xl font-medium">Soundtrack Vault</h1>
+          <p class="text-sm mt-2 max-w-xl" style="color: var(--ink-muted);">
+            Keep <code>./grimoire-ambience.m4a</code> and <code>./homecoming-theme.m4a</code> at your repository root, or preview local audio files here.
+          </p>
+        </div>
+        <label class="antique-btn rounded px-4 py-2 text-xs cursor-pointer inline-flex items-center gap-1.5">
+          ↑ Upload Audio
+          <input type="file" accept="audio/*" class="hidden" onchange="handleAudioUpload(event)" />
+        </label>
+      </div>
+      <div id="soundtrack-grid" class="grid md:grid-cols-2 gap-6"></div>
+    </section>
+
+    <!-- ==================== DICTIONARY ==================== -->
+    <section id="view-dictionary" class="view-section hidden">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 pb-6 mb-8 border-b" style="border-color: var(--border-soft);">
+        <div>
+          <div class="font-cinzel text-[11px] uppercase tracking-[0.24em] mb-1" style="color: var(--accent-gold);">Annotated Lexicon</div>
+          <h1 class="font-display text-4xl sm:text-5xl font-medium">Grimoire Dictionary</h1>
+        </div>
+        <button onclick="openCreatorModal('term')" class="antique-btn-solid rounded px-4 py-2 text-xs">+ Add Lore Term</button>
+      </div>
+
+      <div class="flex flex-col sm:flex-row gap-3 mb-4">
+        <input id="dict-search-input" type="text" placeholder="Search terms, quotes, or meanings..." oninput="renderDictionary()" class="flex-1 rounded border px-4 py-2.5 text-sm focus:outline-none" style="background-color: var(--bg-elevated); border-color: var(--border-soft); color: var(--ink-primary);" />
+        <select id="dict-filter-cat" onchange="renderDictionary()" class="rounded border px-4 py-2.5 text-sm focus:outline-none" style="background-color: var(--bg-elevated); border-color: var(--border-soft); color: var(--ink-primary);">
+          <option value="all">All Categories</option>
+          <option value="Artifact">Artifact</option>
+          <option value="Motif">Motif</option>
+          <option value="Place">Place</option>
+          <option value="History">History</option>
+        </select>
+      </div>
+
+      <div class="dict-layout">
+        <div id="dict-index" class="grimoire-panel rounded-lg max-h-[420px] overflow-auto"></div>
+        <article id="dict-detail" class="grimoire-frame rounded-lg p-6"></article>
+      </div>
+    </section>
+
+    <!-- ==================== NOTEBOOK ==================== -->
+    <section id="view-notebook" class="view-section hidden">
+      <div class="grid lg:grid-cols-12 gap-8">
+        <aside class="lg:col-span-4 space-y-6">
+          <div class="grimoire-frame rounded-lg p-6 text-center">
+            <div class="w-16 h-16 mx-auto rounded-full border flex items-center justify-center font-cinzel text-2xl mb-3" style="border-color: var(--border-gold); color: var(--accent-gold); background-color: var(--bg-elevated);">
+              S
+            </div>
+            <h2 class="font-cinzel text-lg tracking-[0.14em] font-semibold">SHU · SKYLER WRY</h2>
+            <div class="font-display italic text-sm mb-3" style="color: var(--accent-moss);">Archive &amp; Field Notes</div>
+            <p class="text-xs leading-relaxed" style="color: var(--ink-muted);">
+              Currently publishing <strong>The Homecoming</strong>. Future works remain sealed until ready.
+            </p>
+          </div>
+          <div class="grimoire-panel rounded-lg p-5">
+            <h3 class="font-cinzel text-xs uppercase tracking-[0.18em] mb-2" style="color: var(--accent-gold);">Backup Grimoire</h3>
+            <div class="flex gap-2">
+              <button onclick="exportJSON()" class="antique-btn rounded flex-1 py-2 text-[11px]">Export JSON</button>
+              <label class="antique-btn rounded flex-1 py-2 text-[11px] text-center cursor-pointer">
+                Import JSON
+                <input type="file" accept=".json" class="hidden" onchange="importJSON(event)" />
+              </label>
+            </div>
+          </div>
+        </aside>
+        <div class="lg:col-span-8">
+          <div class="flex items-end justify-between pb-5 mb-6 border-b" style="border-color: var(--border-soft);">
+            <div>
+              <div class="font-cinzel text-[11px] uppercase tracking-[0.22em]" style="color: var(--accent-gold);">Pinboard &amp; Fragments</div>
+              <h1 class="font-display text-4xl font-medium">Notebook</h1>
+            </div>
+            <button onclick="openCreatorModal('note')" class="antique-btn-solid rounded px-4 py-2 text-xs">+ Pin Thought</button>
+          </div>
+          <div id="notebook-grid" class="grid sm:grid-cols-2 gap-5"></div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="mt-20 pt-8 border-t text-center space-y-1.5" style="border-color: var(--border-soft);">
+      <div class="font-cinzel text-xs tracking-[0.25em] uppercase" style="color: var(--accent-gold);">✦ Shu · Skyler Wry ✦</div>
+      <div class="text-xs" style="color: var(--ink-primary);">© 2026 Shu / Skyler Wry. All rights reserved. Do not repost or reproduce without permission.</div>
+      <div class="font-display italic text-xs" style="color: var(--ink-muted);">Audio notice: Background and chapter songs are used under a stated fair-use / non-commercial placeholder policy pending original or licensed tracks.</div>
+    </footer>
+  </main>
+
+  <!-- ==================== BOTTOM AUDIO STRIP ==================== -->
+  <div id="audio-strip" class="fixed bottom-0 left-0 right-0 z-40 border-t backdrop-blur-md transition-colors" style="background-color: var(--bg-strip); border-color: var(--border-gold);">
+    <div class="max-w-6xl mx-auto px-4 py-2.5 flex items-center justify-between gap-4">
+      <div class="flex items-center gap-3 min-w-0">
+        <div id="waveform-box" class="flex items-end gap-[3px] h-5 w-6 shrink-0 pb-0.5">
+          <div class="wave-bar h-1.5"></div>
+          <div class="wave-bar h-2"></div>
+          <div class="wave-bar h-1.5"></div>
+          <div class="wave-bar h-2"></div>
+        </div>
+        <div class="min-w-0">
+          <div id="strip-title" class="font-display text-base sm:text-lg leading-tight truncate">Grimoire Hub Ambience</div>
+          <div id="strip-subtitle" class="font-cinzel text-[10px] uppercase tracking-wider truncate" style="color: var(--ink-muted);">Starts on first click · Stops when opening a story</div>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3 shrink-0">
+        <div class="hidden sm:flex items-center gap-2 w-24">
+          <span class="text-xs opacity-70">♪</span>
+          <input type="range" min="0" max="1" step="0.05" value="0.55" oninput="setMasterVolume(this.value)" class="w-full" />
+        </div>
+        <button onclick="toggleMute()" id="mute-btn" class="antique-btn rounded px-3 py-1 text-[10px] uppercase">Mute</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== CREATOR MODAL ==================== -->
+  <div id="creator-modal" class="fixed inset-0 z-50 bg-black/45 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="grimoire-frame rounded-lg w-full max-w-xl max-h-[88vh] flex flex-col overflow-hidden">
+      <div class="px-6 py-4 border-b flex items-center justify-between" style="border-color: var(--border-soft);">
+        <div>
+          <div class="font-cinzel text-[10px] uppercase tracking-[0.22em]" style="color: var(--accent-gold);">Creator Studio</div>
+          <h3 class="font-display text-2xl">Inscribe to the Grimoire</h3>
+        </div>
+        <button onclick="closeCreatorModal()" class="opacity-70 hover:opacity-100">✕</button>
+      </div>
+      <div id="creator-form-body" class="p-6 overflow-y-auto space-y-4"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="fixed top-20 right-5 z-50 grimoire-panel rounded px-4 py-2 font-display italic text-sm opacity-0 pointer-events-none transition-opacity duration-300"></div>
+
+  <script>
+    const STORE_KEY = 'shu_skyler_wry_grimoire_homecoming_v3';
+
+    const DEFAULT_ARCHIVE = {
+      stories: [
+        {
+          id: 'the-homecoming',
+          title: 'The Homecoming',
+          author: 'SkylerWry',
+          status: 'Published',
+          synopsis: 'Seven years after leaving, Arjun returns to Howrah Station and Hooghly—carrying a medal that feels heavier than the war.',
+          audio: { src: './homecoming-theme.m4a', volume: 0.45 },
+          paragraphs: [
+            "The screech of the brakes at Howrah Station wasn’t just a sound; it was a physical blow to the chest, the final punctuation mark on a seven-year sentence.",
+            "\"Seven years. From trenches to transport trucks, and now this.\"",
+            "Arjun stepped onto the platform, his rucksack feeling less like gear and more like a tombstone he was forced to carry. The station was a sea of frantic, colorful energy. People rushed toward futures he hadn’t been invited to.",
+            "He felt like a jagged rock in a stream; commuters flowed around him, their faces twisted in brief, silent annoyance at his stillness. To them, he was just a shadow of the Great Mistake in the West. To him, they were ghosts loud, vibrant, and terrifyingly oblivious.",
+            "\"They have no idea. They only exist because we turned into monsters to hold the line.\"",
+            "He didn’t take a taxi. He wanted to feel the grit of the road. His boots clicked with a military precision that felt like a mockery in the sweltering Bengal heat. When he finally boarded the bus toward Hooghly, he retreated to the back corner, pressing his forehead against the vibrating glass.",
+            "As the city peeled away into the green-gold stretches of the countryside, the map in his head began to glitch. He had survived the trenches by rebuilding this village in his mind, brick by spectral brick. But now, the reality was erasing the memory. The bus slowed as it passed his old school. His heart, usually a cold, disciplined muscle, gave a dull, sickening thud. He could almost hear the ghost of his own pen hitting the wooden desk seven years ago that final clack.",
+            "\"I should have said it then.\" He remembered standing by that gate, looking for her. He had seen her first, laughing with a boy who hadn’t been drafted. He gets to stay. I have to go. He hadn’t said a word. He had just stared at the school for a long, silent minute, grieving for a girl who was already forgetting his name. Now, the school was a fortress of concrete. The open fields were gone.",
+            "\"They moved on. They’re happy.\"",
+            "The bus hissed to a stop at the crossroads. Arjun stepped off, the dust of the highway settling on his polished boots. His house was still two kilometers away a long walk under a sun that didn’t recognize him. As he began to walk, he passed a small patch of dirt where children were chasing a ragged football. Their shouts were high and sharp, cutting through the heavy afternoon air.",
+            "\"It’s so good to have friends,\" he thought, stopping for a moment to watch them. \"People you can talk to. People you can play with. I never had that.\"",
+            "The bitterness tasted like copper in his mouth. He had spent his youth wanting to be loved, but somehow, he had convinced himself everyone around him despised him even his parents. He looked at the scars on his hands and remembered the water, the gasping, the darkness.",
+            "\"I should have died in that incident when I was fifteen. It was right there. If I just hadn’t tried to breathe, I could have ignored all this suffering. I wouldn’t have become this. I didn’t just become alone; I became isolated.\"",
+            "He adjusted the heavy strap of his rucksack. He remembered the day he stood in front of the recruiter, desperate for a way out of his own head. \"I lied to that man. He asked why I wanted to join, and I told him I wanted to serve my country. What a joke. Who wants to save this shit-ass country? I just wanted money. I wanted space. I told myself I wanted stability for my mind, but I was lying to myself, too. I didn’t join the army for the glory. I joined because I wanted a place to die.\"",
+            "But the war hadn’t been that kind. It had refused to take him. Instead, it had hardened him, stretched him out, and sent him back to a place that had already paved over his footprints. As he walked the final mile, he passed neighbors he’d known since he was a toddler. They looked at his uniform, then at the hard, scarred mask of his face, and they looked away.",
+            "\"You don’t recognize me. I’m just the unyielding bamboo now. Tall and strong, but I offer no shade.\"",
+            "He reached his gate. The wood was new, painted a cheerful blue that made his eyes ache. Everything was too bright. A small girl, barely six, came sprinting out of the house. Behind her, his mother and sister appeared. They were sobbing, their hands reaching out to touch him as if to see if he was made of flesh or smoke.",
+            "His niece, a child born into the peace he had paid for in blood, tugged at his calloused hand. She pointed at the Silver Star pinned to his chest. \"Was it good?\" she asked, her voice high and pure. \"The big place... were you a hero? Was it good?\"",
+            "The hatred in his chest flared one last time, a hot, jagged coal. \"You want to know if it was good? It smelled like rot. It tasted like metal. My friends died calling for mothers who will never hear them.\"",
+            "But he looked at her eyes the only things in the village that didn’t feel like they were made of concrete and felt the stiffness in his soul finally crack. \"If I tell her the truth, the war wins. It takes her, too.\"",
+            "He forced his lips into a shape he hadn’t used in seven years. It felt like skin tearing. \"It wasn’t that bad,\" he whispered.",
+            "He let the little girl take his hand and lead him toward a door he didn’t recognize. He realized then that the ultimate sacrifice wasn’t dying for your country; it was coming back and pretending the boy who left wasn’t dead.",
+            "THE END"
+          ]
+        },
+        { id: 'story-2', title: 'Story II', author: 'SkylerWry', status: 'Coming Soon', synopsis: 'Sealed archive slot.', paragraphs: [] },
+        { id: 'story-3', title: 'Story III', author: 'SkylerWry', status: 'Coming Soon', synopsis: 'Sealed archive slot.', paragraphs: [] },
+        { id: 'story-4', title: 'Story IV', author: 'SkylerWry', status: 'Coming Soon', synopsis: 'Sealed archive slot.', paragraphs: [] }
+      ],
+      dictionary: [
+        { id: 'silver-star', term: 'Silver Star', category: 'Artifact', origin: 'The Homecoming', definition: 'A decoration read as pure heroism by a child, while the wearer remembers rot and metal.', quote: 'She pointed at the Silver Star pinned to his chest.', note: 'Anchors the final lie: pretending the boy who left isn’t dead.', related: ['Great Mistake'] },
+        { id: 'great-mistake', term: 'Great Mistake', category: 'History', origin: 'The Homecoming', definition: 'The sanitized label commuters use for a seven-year war they refuse to examine directly.', quote: 'To them, he was just a shadow of the Great Mistake in the West.', note: 'Shows the gap between civilian headlines and frontline cost.', related: ['Silver Star', 'Howrah Station'] },
+        { id: 'unyielding-bamboo', term: 'Unyielding Bamboo', category: 'Motif', origin: 'The Homecoming', definition: 'Survival that hardened into emotional rigidity—tall and intact, yet offering no shade.', quote: 'I’m just the unyielding bamboo now. Tall and strong, but I offer no shade.', note: 'Contrasts with the concrete that replaced Arjun’s old school.', related: ['Hooghly', 'The Blue Gate'] },
+        { id: 'howrah-station', term: 'Howrah Station', category: 'Place', origin: 'The Homecoming', definition: 'The arrival platform where military time collides with indifferent civilian momentum.', quote: 'The screech of the brakes at Howrah Station wasn’t just a sound...', note: 'Acts as the opening sentence of the return.', related: ['Hooghly'] },
+        { id: 'hooghly', term: 'Hooghly', category: 'Place', origin: 'The Homecoming', definition: 'The homeward corridor where reconstructed trench memories get overwritten by concrete.', quote: 'When he finally boarded the bus toward Hooghly...', note: 'Paired with The Blue Gate.', related: ['Unyielding Bamboo', 'The Blue Gate'] },
+        { id: 'the-blue-gate', term: 'The Blue Gate', category: 'Artifact', origin: 'The Homecoming', definition: 'Freshly painted wood that signals life moved on without waiting for the soldier.', quote: 'The wood was new, painted a cheerful blue that made his eyes ache.', note: 'Visual shock right before the niece’s question.', related: ['Hooghly', 'Unyielding Bamboo'] }
+      ],
+      tracks: [
+        { id: 'trk-hub', title: 'Grimoire Hub Ambience', artist: 'Shu · Archive Loop', src: './grimoire-ambience.m4a', notes: 'Plays softly on the Shelf, Soundtrack, Dictionary, and Notebook.' },
+        { id: 'trk-homecoming', title: 'The Homecoming Theme', artist: 'Shu · Chapter Score', src: './homecoming-theme.m4a', notes: 'Plays when opening The Homecoming; hub ambience stops automatically.' }
+      ],
+      notes: [
+        { id: 'n1', title: 'Publishing Order', body: 'The Homecoming is live now. Stories II–IV stay sealed until ready.' },
+        { id: 'n2', title: 'Audio Handoff', body: 'Hub ambience fades out when opening a story and resumes on return.' }
+      ]
+    };
+
+    let state = loadState();
+    let currentView = 'library';
+    let readerFontSerif = true;
+    let readerFontSize = 19;
+    let readerLineHeight = 1.9;
+    let masterVolume = 0.55;
+    let isMuted = false;
+    let audioUnlocked = false;
+    let activeAudioMode = 'hub';
+    let selectedDictId = state.dictionary[0]?.id || 'silver-star';
+
+    const hubAudio = new Audio('./grimoire-ambience.m4a');
+    hubAudio.loop = true;
+    hubAudio.volume = 0;
+
+    const storyAudio = new Audio();
+    storyAudio.loop = true;
+    storyAudio.volume = 0;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORE_KEY);
+        if (!raw) return structuredClone(DEFAULT_ARCHIVE);
+        const parsed = JSON.parse(raw);
+        return { ...structuredClone(DEFAULT_ARCHIVE), ...parsed };
+      } catch {
+        return structuredClone(DEFAULT_ARCHIVE);
+      }
+    }
+
+    function saveState() {
+      try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch {}
+    }
+
+    function escapeHtml(s) {
+      return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.remove('opacity-0');
+      clearTimeout(showToast._t);
+      showToast._t = setTimeout(() => el.classList.add('opacity-0'), 2200);
+    }
+
+    function applyTheme(theme) {
+      document.documentElement.setAttribute('data-theme', theme);
+      document.documentElement.classList.toggle('dark', theme === 'twilight');
+      localStorage.setItem('grimoire_theme', theme);
+    }
+
+    function toggleTheme() {
+      const cur = document.documentElement.getAttribute('data-theme') || 'parchment';
+      applyTheme(cur === 'twilight' ? 'parchment' : 'twilight');
+    }
+
+    function navigate(view) {
+      currentView = view;
+      document.querySelectorAll('.view-section').forEach(s => s.classList.add('hidden'));
+      document.getElementById('view-' + view).classList.remove('hidden');
+      document.querySelectorAll('.nav-tab').forEach(b => b.classList.toggle('is-active', b.dataset.nav === view));
+      if (view === 'library') { renderLibrary(); enterHubAudio(); }
+      if (view === 'soundtrack') { renderSoundtrack(); enterHubAudio(); }
+      if (view === 'dictionary') { renderDictionary(); enterHubAudio(); }
+      if (view === 'notebook') { renderNotebook(); enterHubAudio(); }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function fadeAudio(audio, target, ms = 400, onDone) {
+      const steps = 16;
+      const start = audio.volume;
+      const delta = (target - start) / steps;
+      let i = 0;
+      clearInterval(audio._fade);
+      audio._fade = setInterval(() => {
+        i++;
+        audio.volume = Math.max(0, Math.min(1, start + delta * i));
+        if (i >= steps) {
+          clearInterval(audio._fade);
+          audio.volume = target;
+          if (onDone) onDone();
+        }
+      }, ms / steps);
+    }
+
+    function setWaveformPlaying(playing) {
+      document.getElementById('waveform-box').classList.toggle('wave-playing', playing);
+    }
+
+    function enterHubAudio() {
+      activeAudioMode = 'hub';
+      fadeAudio(storyAudio, 0, 200, () => { storyAudio.pause(); storyAudio.currentTime = 0; });
+      document.getElementById('strip-title').textContent = 'Grimoire Hub Ambience';
+      document.getElementById('strip-subtitle').textContent = 'Hub ambience · Stops when opening a story';
+      if (!audioUnlocked || isMuted) { setWaveformPlaying(false); return; }
+      hubAudio.play().then(() => { fadeAudio(hubAudio, masterVolume * 0.35, 500); setWaveformPlaying(true); }).catch(() => setWaveformPlaying(false));
+    }
+
+    function enterStoryAudio(story) {
+      activeAudioMode = 'story';
+      fadeAudio(hubAudio, 0, 200, () => { hubAudio.pause(); hubAudio.currentTime = 0; });
+      document.getElementById('strip-title').textContent = story.title + ' Theme';
+      document.getElementById('strip-subtitle').textContent = 'Story melody · Hub ambience paused';
+      document.getElementById('reader-music-label').textContent = 'Chapter Melody: ' + story.title;
+      if (!audioUnlocked || isMuted || !story.audio?.src) { setWaveformPlaying(false); return; }
+      storyAudio.src = story.audio.src;
+      storyAudio.currentTime = 0;
+      storyAudio.play().then(() => { fadeAudio(storyAudio, masterVolume * (story.audio.volume ?? 0.45), 450); setWaveformPlaying(true); }).catch(() => setWaveformPlaying(false));
+    }
+
+    function setMasterVolume(val) {
+      masterVolume = Number(val);
+      if (!isMuted) {
+        if (activeAudioMode === 'hub' && !hubAudio.paused) hubAudio.volume = masterVolume * 0.35;
+        if (activeAudioMode === 'story' && !storyAudio.paused) storyAudio.volume = masterVolume * 0.45;
+      }
+    }
+
+    function toggleMute() {
+      isMuted = !isMuted;
+      document.getElementById('mute-btn').textContent = isMuted ? 'Unmute' : 'Mute';
+      if (isMuted) {
+        hubAudio.pause();
+        storyAudio.pause();
+        setWaveformPlaying(false);
+      } else if (activeAudioMode === 'hub') {
+        enterHubAudio();
+      } else {
+        const story = state.stories.find(s => s.id === 'the-homecoming');
+        if (story) enterStoryAudio(story);
+      }
+    }
+
+    function handleAudioUpload(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      state.tracks.unshift({ id: 'trk-' + Date.now(), title: file.name.replace(/\.[^.]+$/, ''), artist: 'Uploaded Local Audio', src: url, notes: 'Previewed locally.' });
+      saveState();
+      renderSoundtrack();
+      showToast('Uploaded ' + file.name);
+    }
+
+    function highlightLore(text) {
+      const tokens = [];
+      let working = text;
+      const sorted = [...state.dictionary].sort((a, b) => b.term.length - a.term.length);
+      for (const item of sorted) {
+        const escaped = item.term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+        const re = new RegExp(`\\b${escaped}\\b`, 'gi');
+        working = working.replace(re, match => {
+          const idx = tokens.length;
+          tokens.push({ id: item.id, term: match, def: item.definition });
+          return `\u0000LORE_${idx}\u0000`;
+        });
+      }
+      let out = escapeHtml(working);
+      tokens.forEach((tok, idx) => {
+        out = out.replace(`\u0000LORE_${idx}\u0000`, `<span class="lore-term" data-lore-id="${escapeHtml(tok.id)}" title="${escapeHtml(tok.def)}">${escapeHtml(tok.term)}</span>`);
+      });
+      return out;
+    }
+
+    function openStory(storyId) {
+      const story = state.stories.find(s => s.id === storyId && s.status === 'Published');
+      if (!story) return;
+      currentView = 'reader';
+      document.querySelectorAll('.view-section').forEach(s => s.classList.add('hidden'));
+      document.getElementById('view-reader').classList.remove('hidden');
+      document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('is-active'));
+      document.getElementById('reader-meta-story').textContent = story.status;
+      document.getElementById('reader-meta-page').textContent = story.title;
+      document.getElementById('reader-title').textContent = story.title;
+      document.getElementById('reader-subtitle').textContent = 'by ' + story.author;
+      const body = document.getElementById('reader-body');
+      body.innerHTML = story.paragraphs.map(p => `<p>${highlightLore(p)}</p>`).join('');
+      body.style.fontSize = readerFontSize + 'px';
+      body.style.lineHeight = readerLineHeight;
+      body.style.fontFamily = readerFontSerif ? "'Lora', Georgia, serif" : "'Inter', system-ui, sans-serif";
+      enterStoryAudio(story);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function openDictionaryFolio(entryId) {
+      selectedDictId = entryId;
+      const search = document.getElementById('dict-search-input');
+      const filter = document.getElementById('dict-filter-cat');
+      if (search) search.value = '';
+      if (filter) filter.value = 'all';
+      navigate('dictionary');
+    }
+
+    document.getElementById('reader-body').addEventListener('click', e => {
+      const hit = e.target.closest('.lore-term[data-lore-id]');
+      if (!hit) return;
+      openDictionaryFolio(hit.dataset.loreId);
+    });
+
+    function toggleReaderFont() {
+      readerFontSerif = !readerFontSerif;
+      document.getElementById('reader-font-btn').textContent = readerFontSerif ? 'Serif' : 'Sans';
+      document.getElementById('reader-body').style.fontFamily = readerFontSerif ? "'Lora', Georgia, serif" : "'Inter', system-ui, sans-serif";
+    }
+
+    function changeFontSize(delta) {
+      readerFontSize = Math.max(15, Math.min(26, readerFontSize + delta));
+      document.getElementById('reader-font-size-val').textContent = readerFontSize;
+      document.getElementById('reader-body').style.fontSize = readerFontSize + 'px';
+    }
+
+    function changeLineHeight(val) {
+      readerLineHeight = Number(val);
+      document.getElementById('reader-body').style.lineHeight = readerLineHeight;
+    }
+
+    function saveRibbonBookmark() {
+      localStorage.setItem('grimoire_bookmark', JSON.stringify({ storyId: 'the-homecoming', title: 'The Homecoming' }));
+      showToast('Bookmarked The Homecoming');
+    }
+
+    function renderLibrary() {
+      const grid = document.getElementById('library-books-grid');
+      grid.innerHTML = state.stories.map(s => {
+        const locked = s.status !== 'Published';
+        return `
+          <article class="grimoire-frame rounded-lg p-5 flex flex-col justify-between ${locked ? 'opacity-70' : ''}">
+            <div>
+              <div class="font-cinzel text-[10px] uppercase tracking-[0.2em]" style="color: var(--accent-gold);">${escapeHtml(s.status)}</div>
+              <h2 class="font-display text-2xl font-medium mt-1 mb-1">${escapeHtml(s.title)}</h2>
+              <p class="text-xs leading-relaxed mb-4" style="color: var(--ink-muted);">${escapeHtml(locked ? 'Sealed slot — coming later.' : 'by ' + s.author)}</p>
+            </div>
+            <button ${locked ? 'disabled' : `onclick="openStory('${s.id}')"`} class="${locked ? 'antique-btn' : 'antique-btn-solid'} rounded py-2 px-3 text-[11px] uppercase">
+              ${locked ? 'Coming Soon' : 'Open Story'}
+            </button>
+          </article>
+        `;
+      }).join('');
+
+      const bm = JSON.parse(localStorage.getItem('grimoire_bookmark') || 'null');
+      const banner = document.getElementById('bookmark-banner');
+      if (bm) {
+        banner.classList.remove('hidden');
+        document.getElementById('bookmark-label').textContent = bm.title;
+        document.getElementById('bookmark-resume-btn').onclick = () => openStory(bm.storyId);
+      } else {
+        banner.classList.add('hidden');
+      }
+    }
+
+    function renderDictionary() {
+      const q = (document.getElementById('dict-search-input')?.value || '').trim().toLowerCase();
+      const cat = document.getElementById('dict-filter-cat')?.value || 'all';
+      const filtered = state.dictionary.filter(d => {
+        const okCat = cat === 'all' || d.category === cat;
+        const hay = `${d.term} ${d.category} ${d.definition} ${d.quote || ''} ${d.note || ''}`.toLowerCase();
+        return okCat && (!q || hay.includes(q));
+      });
+
+      if (!filtered.some(d => d.id === selectedDictId) && filtered[0]) selectedDictId = filtered[0].id;
+
+      const idxEl = document.getElementById('dict-index');
+      idxEl.innerHTML = filtered.length ? filtered.map(d => `
+        <button type="button" onclick="selectedDictId='${d.id}';renderDictionary();" class="block w-full text-left px-4 py-3 border-b transition ${d.id === selectedDictId ? 'bg-[var(--highlight-bg)]' : ''}" style="border-color: var(--border-soft);">
+          <div class="font-display text-lg font-medium">${escapeHtml(d.term)}</div>
+          <div class="font-cinzel text-[10px] uppercase tracking-wider" style="color: var(--ink-muted);">${escapeHtml(d.category)}</div>
+        </button>
+      `).join('') : `<div class="p-4 text-xs" style="color: var(--ink-muted);">No matching entries.</div>`;
+
+      const item = filtered.find(d => d.id === selectedDictId);
+      const detEl = document.getElementById('dict-detail');
+      if (!item) {
+        detEl.innerHTML = `<div class="text-xs" style="color: var(--ink-muted);">Select an entry.</div>`;
+        return;
+      }
+
+      detEl.innerHTML = `
+        <div class="font-cinzel text-[10px] uppercase tracking-[0.2em]" style="color: var(--accent-moss);">${escapeHtml(item.category)} · ${escapeHtml(item.origin || 'The Homecoming')}</div>
+        <h3 class="font-display text-3xl mt-1 mb-3" style="color: var(--accent-gold);">${escapeHtml(item.term)}</h3>
+        <p class="text-sm leading-relaxed mb-4">${escapeHtml(item.definition)}</p>
+        ${item.quote ? `<blockquote class="p-3 rounded border-l-2 italic text-sm mb-4" style="border-color: var(--accent-gold); background: var(--bg-elevated);">“${escapeHtml(item.quote)}”</blockquote>` : ''}
+        ${item.note ? `<div class="text-xs mb-4" style="color: var(--ink-muted);"><strong>Note:</strong> ${escapeHtml(item.note)}</div>` : ''}
+        ${item.related?.length ? `
+          <div class="flex flex-wrap gap-2 items-center">
+            <span class="font-cinzel text-[10px] uppercase tracking-wider" style="color: var(--ink-muted);">Related:</span>
+            ${item.related.map(rel => `<button type="button" onclick="jumpRelatedTerm('${escapeHtml(rel)}')" class="antique-btn rounded px-2.5 py-1 text-[11px]">${escapeHtml(rel)}</button>`).join('')}
+          </div>
+        ` : ''}
+      `;
+    }
+
+    function jumpRelatedTerm(term) {
+      const target = state.dictionary.find(d => d.term.toLowerCase() === term.toLowerCase());
+      if (target) { selectedDictId = target.id; renderDictionary(); }
+    }
+
+    function renderSoundtrack() {
+      document.getElementById('soundtrack-grid').innerHTML = state.tracks.map(t => `
+        <div class="grimoire-panel rounded-lg p-5 flex flex-col justify-between gap-4">
+          <div>
+            <div class="font-cinzel text-[10px] uppercase tracking-[0.2em]" style="color: var(--accent-gold);">${escapeHtml(t.artist)}</div>
+            <h3 class="font-display text-2xl mt-0.5">${escapeHtml(t.title)}</h3>
+            <p class="text-xs mt-1.5" style="color: var(--ink-muted);">${escapeHtml(t.notes || '')}</p>
+          </div>
+          <button onclick="previewTrack('${t.id}')" class="antique-btn rounded px-3.5 py-1.5 text-[11px] self-start">▶ Preview</button>
+        </div>
+      `).join('');
+    }
+
+    function previewTrack(id) {
+      const t = state.tracks.find(x => x.id === id);
+      if (!t || !t.src) return;
+      audioUnlocked = true;
+      hubAudio.pause();
+      storyAudio.src = t.src;
+      storyAudio.volume = masterVolume * 0.6;
+      storyAudio.play().catch(() => {});
+      document.getElementById('strip-title').textContent = t.title;
+      document.getElementById('strip-subtitle').textContent = 'Previewing in Soundtrack Vault';
+      setWaveformPlaying(true);
+    }
+
+    function renderNotebook() {
+      document.getElementById('notebook-grid').innerHTML = state.notes.map(n => `
+        <div class="grimoire-panel rounded-lg p-5">
+          <h3 class="font-display text-2xl mb-2">${escapeHtml(n.title)}</h3>
+          <p class="text-sm leading-relaxed" style="color: var(--ink-muted);">${escapeHtml(n.body)}</p>
+        </div>
+      `).join('');
+    }
+
+    function openCreatorModal(tab = 'term') {
+      const m = document.getElementById('creator-modal');
+      m.classList.remove('hidden');
+      m.classList.add('flex');
+      const body = document.getElementById('creator-form-body');
+      if (tab === 'note') {
+        body.innerHTML = `
+          <input id="f-ntitle" placeholder="Fragment title" class="w-full rounded border px-3 py-2 text-sm bg-transparent" style="border-color: var(--border-soft);" />
+          <textarea id="f-nbody" rows="4" placeholder="Write your thought..." class="w-full rounded border px-3 py-2 text-sm bg-transparent" style="border-color: var(--border-soft);"></textarea>
+          <button onclick="saveNote()" class="antique-btn-solid rounded px-4 py-2 text-xs">Pin Thought</button>
+        `;
+      } else {
+        body.innerHTML = `
+          <input id="f-term" placeholder="Term (e.g., Rucksack)" class="w-full rounded border px-3 py-2 text-sm bg-transparent" style="border-color: var(--border-soft);" />
+          <select id="f-cat" class="w-full rounded border px-3 py-2 text-sm bg-transparent" style="border-color: var(--border-soft);">
+            <option value="Artifact" class="text-black">Artifact</option>
+            <option value="Motif" class="text-black">Motif</option>
+            <option value="Place" class="text-black">Place</option>
+            <option value="History" class="text-black">History</option>
+          </select>
+          <textarea id="f-def" rows="4" placeholder="Definition..." class="w-full rounded border px-3 py-2 text-sm bg-transparent" style="border-color: var(--border-soft);"></textarea>
+          <button onclick="saveTerm()" class="antique-btn-solid rounded px-4 py-2 text-xs">Save Lore Term</button>
+        `;
+      }
+    }
+
+    function closeCreatorModal() {
+      const m = document.getElementById('creator-modal');
+      m.classList.add('hidden');
+      m.classList.remove('flex');
+    }
+
+    function saveTerm() {
+      const term = document.getElementById('f-term').value.trim();
+      const category = document.getElementById('f-cat').value;
+      const definition = document.getElementById('f-def').value.trim();
+      if (!term || !definition) return;
+      const id = term.toLowerCase().replace(/\W+/g, '-');
+      state.dictionary.unshift({ id, term, category, origin: 'The Homecoming', definition, related: [] });
+      selectedDictId = id;
+      saveState();
+      closeCreatorModal();
+      navigate('dictionary');
+      showToast('Added ' + term);
+    }
+
+    function saveNote() {
+      const title = document.getElementById('f-ntitle').value.trim();
+      const body = document.getElementById('f-nbody').value.trim();
+      if (!title || !body) return;
+      state.notes.unshift({ id: 'n-' + Date.now(), title, body });
+      saveState();
+      closeCreatorModal();
+      navigate('notebook');
+      showToast('Pinned thought');
+    }
+
+    function exportJSON() {
+      const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = 'grimoire-archive.json';
+      a.click();
+    }
+
+    function importJSON(e) {
+      const file = e.target.files?.[0];
+      if (!file) return;
+      const r = new FileReader();
+      r.onload = () => {
+        try {
+          state = { ...structuredClone(DEFAULT_ARCHIVE), ...JSON.parse(r.result) };
+          saveState();
+          navigate('library');
+          showToast('Grimoire restored');
+        } catch { showToast('Invalid JSON'); }
+      };
+      r.readAsText(file);
+    }
+
+    // Light motes + drifting petals particle system
+    (() => {
+      const canvas = document.getElementById('motes-canvas');
+      const ctx = canvas.getContext('2d');
+      let w, h, particles;
+      const resize = () => {
+        w = canvas.width = window.innerWidth;
+        h = canvas.height = window.innerHeight;
+        particles = Array.from({ length: 56 }, (_, i) => ({
+          kind: i % 3 === 0 ? 'petal' : 'mote',
+          x: Math.random() * w,
+          y: Math.random() * h,
+          r: i % 3 === 0 ? 4 + Math.random() * 4 : 1.3 + Math.random() * 2.4,
+          vy: i % 3 === 0 ? 0.35 + Math.random() * 0.45 : -(0.16 + Math.random() * 0.3),
+          vx: (Math.random() - 0.5) * 0.45,
+          rot: Math.random() * Math.PI * 2,
+          vrot: (Math.random() - 0.5) * 0.02,
+          alpha: 0.32 + Math.random() * 0.55
+        }));
+      };
+      const draw = () => {
+        ctx.clearRect(0, 0, w, h);
+        const isTwilight = document.documentElement.getAttribute('data-theme') === 'twilight';
+        const cs = getComputedStyle(document.documentElement);
+        const moteColor = cs.getPropertyValue('--mote-color').trim() || 'rgba(166,130,63,0.65)';
+        const petalColor = cs.getPropertyValue('--petal-color').trim() || 'rgba(90,112,89,0.34)';
+        for (const p of particles) {
+          p.y += p.vy;
+          p.x += p.vx + Math.sin(p.rot) * 0.15;
+          p.rot += p.vrot;
+          if (p.y < -20) p.y = h + 15;
+          if (p.y > h + 20) p.y = -15;
+          if (p.x < -20) p.x = w + 15;
+          if (p.x > w + 20) p.x = -15;
+          ctx.save();
+          ctx.globalAlpha = p.alpha;
+          ctx.translate(p.x, p.y);
+          ctx.rotate(p.rot);
+          if (p.kind === 'petal') {
+            ctx.fillStyle = petalColor;
+            ctx.beginPath();
+            ctx.ellipse(0, 0, p.r, p.r * 0.48, 0, 0, Math.PI * 2);
+            ctx.fill();
+          } else {
+            ctx.fillStyle = moteColor;
+            if (isTwilight) {
+              ctx.shadowColor = moteColor;
+              ctx.shadowBlur = 8;
+            }
+            ctx.beginPath();
+            ctx.arc(0, 0, p.r, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+        requestAnimationFrame(draw);
+      };
+      window.addEventListener('resize', resize);
+      resize();
+      draw();
+    })();
+
+    applyTheme(localStorage.getItem('grimoire_theme') || 'parchment');
+
+    const unlockOnce = () => {
+      audioUnlocked = true;
+      if (currentView !== 'reader') enterHubAudio();
+      window.removeEventListener('pointerdown', unlockOnce);
+      window.removeEventListener('keydown', unlockOnce);
+    };
+    window.addEventListener('pointerdown', unlockOnce, { once: true });
+    window.addEventListener('keydown', unlockOnce, { once: true });
+
+    navigate('library');
+  </script>
+</body>
+</html>
